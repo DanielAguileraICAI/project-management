@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")"
 node ../pm-site-src/build.js
 cp ../ProjectManagement.html index.html
-git add index.html README.md .nojekyll publish.sh
+git add index.html README.md .nojekyll publish.sh 404.html theory summary practice
 if git diff --cached --quiet; then echo "No changes."; exit 0; fi
 git commit -m "Update page $(date +%Y-%m-%d)"
 gh auth switch -h github.com -u DanielAguileraICAI
