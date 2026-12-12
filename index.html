@@ -1501,7 +1501,8 @@ total = 7 h of 80 h = 8.75 %</div><p>The first sprint adds 4–8 h of sprint str
     function fromPath() { var p = location.pathname.replace(/index\.html$/, ''), b = window.__pmBase || '/'; var r = p.indexOf(b) === 0 ? p.slice(b.length).replace(/\/+$/, '') : ''; return VIEW[r] ? r : 'theory'; }
     function apply(r) { busy = true; try { if (r === 'practice/final') pqSet('final'); else if (r === 'practice') pqSet('bank'); setView(VIEW[r] || 'key', true); } finally { busy = false; } jumpTo(0); }
     window.pmUrl = function (hash) { return http ? url(now()) + (hash || '') : null; };
-    if (window.__pmRoute && !location.hash) apply(window.__pmRoute);
+    var hashEl = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)));
+    if (window.__pmRoute && !hashEl) apply(window.__pmRoute);   // a hash that names nothing does not override the path
     else if (window.__pmRoute === 'practice/final') pqSet('final');
     lastR = now();
     if (http) history.replaceState({ r: lastR }, '', url(lastR) + location.hash);
