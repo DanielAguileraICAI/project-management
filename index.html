@@ -1215,7 +1215,7 @@ total = 7 h of 80 h = 8.75 %</div><p>The first sprint adds 4–8 h of sprint str
   function jget(k, d) { try { var v = JSON.parse(LS.get(k)); return v == null ? d : v; } catch (e) { return d; } }
   function jset(k, v) { LS.set(k, JSON.stringify(v)); }
   var ALLU = UN.map(function (u) { return u.n; });
-  var cfg = { src: ['past', 'new'], units: ALLU.slice(), only: 'all', mode: 'study', n: '20', order: 'shuffle', mins: 30, pen: '1/3', year: 'all' };   // −⅓: the 2026-27 instructions say wrong answers lose marks
+  var cfg = { src: ['past', 'new'], units: ALLU.slice(), only: 'all', mode: 'study', n: '20', order: 'shuffle', mins: 30, pen: '1/3', year: 'all', kind: 'all' };   // −⅓: the 2026-27 instructions say wrong answers lose marks
   var c0 = jget(K.cfg, null); if (c0) Object.keys(cfg).forEach(function (k) { if (c0[k] != null) cfg[k] = c0[k]; });
   var runs = jget(K.runs, []), hist = jget(K.hist, {});
   // the first bank kept {runs, best, seen} under pm-quiz-v1: keep its scores, turn its ticks into history, drop it
@@ -1262,6 +1262,8 @@ total = 7 h of 80 h = 8.75 %</div><p>The first sprint adds 4–8 h of sprint str
   function pool(c) { c = c || cfg; return Q.filter(function (q) {
     if (c.src.indexOf(q.src) < 0 || c.units.indexOf(q.unit) < 0) return false;
     if (c.year && c.year !== 'all' && yearsOf(q).indexOf(c.year) < 0) return false;
+    if (c.kind === 'calc' && q.conf !== 'computed') return false;
+    if (c.kind === 'theory' && q.conf === 'computed') return false;
     if (c.only === 'wrong') return !!(hist[q.id] && hist[q.id].last !== 'full');
     if (c.only === 'fresh') return !hist[q.id];
     return true; }); }
@@ -1270,7 +1272,7 @@ total = 7 h of 80 h = 8.75 %</div><p>The first sprint adds 4–8 h of sprint str
   function label(c) { c = c || cfg;
     var src = c.src.length === 2 ? 'Past + new' : c.src[0] === 'past' ? 'Past exams' : 'New questions';
     var us = c.units.slice().sort(), top = us.length === ALLU.length ? 'all units' : us.length ? (us.length === 1 ? 'Unit ' : 'Units ') + us.join(', ') : 'no unit';
-    return src + (c.year && c.year !== 'all' ? ' ' + c.year : '') + ': ' + top + (c.only === 'wrong' ? ' (my mistakes)' : c.only === 'fresh' ? ' (not tried yet)' : ''); }
+    return src + (c.year && c.year !== 'all' ? ' ' + c.year : '') + ': ' + top + (c.kind === 'calc' ? ', calculations' : c.kind === 'theory' ? ', no calculations' : '') + (c.only === 'wrong' ? ' (my mistakes)' : c.only === 'fresh' ? ' (not tried yet)' : ''); }
 
   // ---------- runs ----------
   var run = null, last = null, sim = null, simLast = null, tick = null;
@@ -1443,6 +1445,7 @@ total = 7 h of 80 h = 8.75 %</div><p>The first sprint adds 4–8 h of sprint str
       '<div class="qz-row"><span>Source</span><div class="chips">' + chip('src', 'past', 'Past exams', cfg.src.indexOf('past') >= 0, cS('past')) + chip('src', 'new', 'New practice', cfg.src.indexOf('new') >= 0, cS('new')) + '</div></div>' +
       '<div class="qz-row"><span>Year</span><div class="chips">' + chip('year', 'all', 'Any year', cfg.year === 'all', pool(withC({ year: 'all', only: 'all' })).length) + YEARS.map(function (y) { return chip('year', y, y, cfg.year === y, pool(withC({ year: y, src: ['past'], only: 'all' })).length); }).join('') + '</div></div>' +
       '<div class="qz-row"><span>Unit</span><div class="chips">' + UN.map(function (u) { return chip('unit', u.n, 'Unit ' + u.n + ' · ' + esc(u.short), cfg.units.indexOf(u.n) >= 0, cU(u.n)); }).join('') + '<button type="button" class="linkbtn" data-all="1">All</button><button type="button" class="linkbtn" data-all="0">None</button></div></div>' +
+      '<div class="qz-row"><span>Kind</span><div class="chips">' + chip('kind', 'all', 'Any kind', cfg.kind === 'all', pool(withC({ kind: 'all', only: 'all' })).length) + chip('kind', 'calc', 'Calculations', cfg.kind === 'calc', pool(withC({ kind: 'calc', only: 'all' })).length) + chip('kind', 'theory', 'No calculations', cfg.kind === 'theory', pool(withC({ kind: 'theory', only: 'all' })).length) + '</div></div>' +
       '<div class="qz-row"><span>Only</span><div class="chips">' + chip('only', 'all', 'Any question', cfg.only === 'all', pool(withC({ only: 'all' })).length) + chip('only', 'wrong', 'My mistakes', cfg.only === 'wrong', pool(withC({ only: 'wrong' })).length) + chip('only', 'fresh', 'Not tried yet', cfg.only === 'fresh', pool(withC({ only: 'fresh' })).length) + '</div></div>' +
       '<p class="qz-h" style="margin-top:14px">2 · How</p>' +
       '<div class="qz-row"><span>Mode</span><div class="chips">' + chip('mode', 'study', 'Study: check each answer as you go', cfg.mode === 'study') + chip('mode', 'exam', 'Exam: answer key only after you submit', cfg.mode === 'exam') + '</div></div>' +
